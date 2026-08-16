@@ -1,0 +1,21 @@
+.Signin{
+    text-align: center;
+}
+h1{
+    font-size: xx-large;
+}
+.Email{
+    margin-left: 536px;
+}
+.email{
+    width: 275px;
+    height: 25px;
+}
+.submit{
+    text-align: center;
+}
+.Submit{
+    width: 100px;
+    height: 30px;
+    background-color: #052aff;
+}

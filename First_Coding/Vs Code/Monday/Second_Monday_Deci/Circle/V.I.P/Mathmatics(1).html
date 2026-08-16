@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+   <title>Mathematics</title>
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background: linear-gradient(to top left, #0e1523, #1b2b4b, #81419c , #7E848E);
+        background-size: 1200% 1200%;
+        animation: moveBackground 15s linear infinite;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      @keyframes moveBackground {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      .logo-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px 10px 10px;
+        width: 95%;
+        max-width: 600px;
+        text-align: center;
+      }
+
+      .logo-box img {
+        width: 50px;
+        height: auto;
+        margin-right: 15px;
+      }
+
+      .logo-box h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: white;
+      }
+
+      .box {
+        background-color: #0e1523;
+        padding: 20px;
+        border-radius: 20px;
+        color: white;
+        width: 95%;
+        max-width: 600px;
+        margin: 20px 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .box button {
+        width: 100%;
+        margin-top: 15px;
+        padding: 12px;
+        background-color: #1e2a3a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      .box button:hover {
+        background-color: #2e3e5e;
+      }
+
+      .box label {
+        display: block;
+        margin: 10px 0;
+        cursor: pointer;
+      }
+
+      .box input[type="radio"] {
+        margin-right: 10px;
+      }
+      .box input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background-color: #1e2a3a;
+  color: white;
+  box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.box input[type="text"]::placeholder {
+  color: #aaa;
+}
+
+.box input[type="text"]:focus {
+  outline: none;
+  background-color: #243447;
+  box-shadow: 0 0 8px #81419c;
+}
+
+      #feedback {
+        margin-top: 10px;
+        text-align: center;
+      }
+
+      @media (max-width: 400px) {
+        .logo-box {
+          flex-direction: column;
+        }
+
+        .logo-box img {
+          margin-right: 0;
+          margin-bottom: 10px;
+        }
+
+        .logo-box h1 {
+          font-size: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="logo-box">
+    <img src="https://i.postimg.cc/pXz5N3xS/A-3-D-rendered-digital-image-showcases-an-arrangeme.png" alt="Cube Logo" />
+    <h1>Solve It</h1>
+  </div>
+    <div class="box" id="start-box">
+      <h2>Welcome to the Quiz!</h2>
+      <p>Enter your name:</p>
+      <input type="text" id="nameInput" placeholder="Your name" />
+      <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <div class="box" id="quiz-box" style="display: none;">
+      <h2 id="question">Loading...</h2>
+      <p id="question-text"></p>
+      <form id="quiz-form"></form>
+      <button onclick="submitAnswer()">Submit Answer</button>
+      <p id="feedback"></p>
+    </div>
+
+    <!-- Load Firebase -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+      import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCeVzrm-4QHTnGMyE-OL9D6YJ2R1i2aTZs",
+        authDomain: "solve-it-fe1ae.firebaseapp.com",
+        projectId: "solve-it-fe1ae",
+        storageBucket: "solve-it-fe1ae.appspot.com",
+        messagingSenderId: "786132341670",
+        appId: "1:786132341670:web:8c928942a4df12f95d3567",
+        measurementId: "G-ER0L0JTG4D",
+        databaseURL: "https://solve-it-fe1ae-default-rtdb.firebaseio.com"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+     
+      window.submitToFirebase = async function (userName, score, total, incorrect) {
+        const userRef = ref(db, "quizResults/" + userName);
+
+        try {
+          const snapshot = await get(userRef);
+          let currentAttempts = 0;
+          let currentScores = [];
+
+          if (snapshot.exists()) {
+            const data = snapshot.val();
+            currentAttempts = data.attempts || 0;
+            currentScores = data.scores || [];
+          }
+
+          await set(userRef, {
+            attempts: currentAttempts + 1,
+            scores: [...currentScores, score],
+            lastScore: score,
+            totalQuestions: total,
+            incorrectAnswers: incorrect,
+            lastDate: new Date().toLocaleString()
+          });
+        } catch (error) {
+          console.error("Firebase write error:", error);
+        }
+      };
+    </script>
+
+    
+    <script>
+      function decodeBase64(str) {
+      return decodeURIComponent(escape(window.atob(str)));
+    }
+
+     const encodedQuestions = `W3sidGV4dCI6ICJUaGUgZmlmdGggb2YgdGhlIG51bWJlciA1PHN1cD4xMDwvc3VwPiBlcXVhbHMiLCAib3B0aW9ucyI6IFsiNTxzdXA+Mjwvc3VwPiIsICI1PHN1cD45PC9zdXA+IiwgIjU8c3VwPjU8L3N1cD4iLCAiNTxzdXA+ODwvc3VwPiJdLCAiY29ycmVjdCI6ICI1PHN1cD45PC9zdXA+In0sIHsidGV4dCI6ICJJZiBYIGlzIGFuIG9kZCBudW1iZXIsIHRoZW4gdGhlIG9kZCBudW1iZXIgb2YgdGhlIGZvbGxvd2luZyBpcyIsICJvcHRpb25zIjogWyJ44oiSMSIsICJ4KzEiLCAieCsyIiwgIngrMyJdLCAiY29ycmVjdCI6ICJ4KzIifSwgeyJ0ZXh0IjogIklmIFggcmVwcmVzZW50cyBhIG5lZ2F0aXZlIG51bWJlciwgdGhlbiB0aGUgcG9zaXRpdmUgbnVtYmVyIGZyb20gdGhlIGZvbGxvd2luZyBpcyIsICJvcHRpb25zIjogWyIyWCIsICIzWDxzdXA+Mjwvc3VwPiIsICI0WDxzdXA+Mzwvc3VwPiIsICI2eDxzdXA+NTwvc3VwPiJdLCAiY29ycmVjdCI6ICIzWDxzdXA+Mjwvc3VwPiJ9LCB7InRleHQiOiAiSWYgdGhyZWUgdGltZXMgYSBudW1iZXIgPSA0NSwgdGhlbiAxLzUgdGhpcyBudW1iZXIgPSIsICJvcHRpb25zIjogWyIxNSIsICI1IiwgIjMiLCAiOSJdLCAiY29ycmVjdCI6ICIzIn0sIHsidGV4dCI6ICJYPHN1cD41PC9zdXA+IMO3IFg8c3VwPjI8L3N1cD4gPSAod2hlcmUgeCDiiaAgMCkiLCAib3B0aW9ucyI6IFsieDxzdXA+Nzwvc3VwPiIsICJ4PHN1cD4zPC9zdXA+IiwgIng8c3VwPjEwPC9zdXA+IiwgIng8c3VwPjU8L3N1cD4iXSwgImNvcnJlY3QiOiAieDxzdXA+Mzwvc3VwPiJ9LCB7InRleHQiOiAiVGhlIG11bHRpcGxpY2F0aXZlIGludmVyc2Ugb2YgdGhlIG51bWJlciAwLjI1IGlzIiwgIm9wdGlvbnMiOiBbIjQiLCAiLTAuMjUiLCAiMS80IiwgIi0wLjUiXSwgImNvcnJlY3QiOiAiNCJ9LCB7InRleHQiOiAiMjxzdXA+ODwvc3VwPiArIDI8c3VwPjg8L3N1cD4gKyAyPHN1cD44PC9zdXA+ICsgMjxzdXA+ODwvc3VwPiA9IiwgIm9wdGlvbnMiOiBbIjI8c3VwPjMyPC9zdXA+IiwgIjg8c3VwPjg8L3N1cD4iLCAiMjxzdXA+MTA8L3N1cD4iLCAiNDxzdXA+MTI8L3N1cD4iXSwgImNvcnJlY3QiOiAiMjxzdXA+MTA8L3N1cD4ifSwgeyJ0ZXh0IjogIlRoZSBzdW0gb2YgdGhlIGZhY3RvcnMgb2YgdGhlIG51bWJlciAxNSBlcXVhbHMiLCAib3B0aW9ucyI6IFsiMyIsICI0IiwgIjE1IiwgIjI0Il0sICJjb3JyZWN0IjogIjI0In0sIHsidGV4dCI6ICJUaGUgc21hbGxlc3QgZXhwcmVzc2lvbiBpbiB2YWx1ZSB3aGVuIHg9NyBpcyIsICJvcHRpb25zIjogWyJ4LzYiLCAiKHgrMSkvNiIsICIoeOKIkjEpLzYiLCAiNi94Il0sICJjb3JyZWN0IjogIjYveCJ9LCB7InRleHQiOiAiMjxzdXA+eOKIkjU8L3N1cD4gPSAxIHdoZXJlIHgg4oiIIiwgIm9wdGlvbnMiOiBbIjUiLCAiUuKIkns1fSIsICJJUiIsICJ7NX0iXSwgImNvcnJlY3QiOiAiezV9In0sIHsidGV4dCI6ICIyPHN1cD54PC9zdXA+IMOXIDI8c3VwPng8L3N1cD4gw5cgMzxzdXA+eDwvc3VwPiA9IiwgIm9wdGlvbnMiOiBbIjZ4PHN1cD4zPC9zdXA+IiwgIjV4PHN1cD4zPC9zdXA+IiwgIjZ4PHN1cD4yPC9zdXA+IiwgIjV4PHN1cD4yPC9zdXA+Il0sICJjb3JyZWN0IjogIjZ4PHN1cD4zPC9zdXA+In0sIHsidGV4dCI6ICJUaGUgc2ltcGxlc3QgZm9ybSBvZiB0aGUgZXhwcmVzc2lvbjogM3jiiJI0eSs1eCs3eSBpcyAuLi4uLi4uLi4uLi4uLi4uIiwgIm9wdGlvbnMiOiBbIjd4KzEyeSIsICIxMXh5IiwgIjEweCs5eSIsICI4eCszeSJdLCAiY29ycmVjdCI6ICI4eCszeSJ9LCB7InRleHQiOiAiSWYgeCA9IDQsIHRoZW4geCA9IHdoZXJlIFgg4oiIIFo8c3VwPis8L3N1cD4iLCAib3B0aW9ucyI6IFsiMiIsICI0IiwgIjgiLCAiMTYiXSwgImNvcnJlY3QiOiAiNCJ9LCB7InRleHQiOiAiRG91YmxlIHRoZSBudW1iZXIgMjxzdXA+ODwvc3VwPiBpcyIsICJvcHRpb25zIjogWyIyPHN1cD4xMDwvc3VwPiIsICIyPHN1cD4xNjwvc3VwPiIsICI0PHN1cD44PC9zdXA+IiwgIjI8c3VwPjk8L3N1cD4iXSwgImNvcnJlY3QiOiAiMjxzdXA+OTwvc3VwPiJ9LCB7InRleHQiOiAiSWYgWDxzdXA+Mjwvc3VwPiArIFk8c3VwPjI8L3N1cD4gPSAyNSwgKFggKyBZKTxzdXA+Mjwvc3VwPiA9IDQ5LCB0aGVuIFhZID0iLCAib3B0aW9ucyI6IFsiNiIsICIxMCIsICIxMiIsICIyNCJdLCAiY29ycmVjdCI6ICIxMiJ9LCB7InRleHQiOiAiSWYgz4cgPSDiiJozICsg4oiaMiwgWSA9IOKImjMgKyDiiJoyLCB0aGVuIChYICsgWSk8c3VwPjI8L3N1cD4gPSIsICJvcHRpb25zIjogWyIxMiIsICIy4oiaMyIsICIy4oiaMiIsICJ6ZXJvIl0sICJjb3JyZWN0IjogIjEyIn0sIHsidGV4dCI6ICIyPHN1cD4xMDA8L3N1cD4gPSAyPHN1cD45OTwvc3VwPiArIiwgIm9wdGlvbnMiOiBbIjIiLCAiMSIsICIyPHN1cD45OTwvc3VwPiIsICI5OSJdLCAiY29ycmVjdCI6ICIyPHN1cD45OTwvc3VwPiJ9LCB7InRleHQiOiAieDxzdXA+NTwvc3VwPi/iiJp4PHN1cD42PC9zdXA+ID0iLCAib3B0aW9ucyI6IFsieDxzdXA+Mzwvc3VwPiIsICJ4PHN1cD4yPC9zdXA+IiwgIlgiLCAiWDxzdXA+NDwvc3VwPiJdLCAiY29ycmVjdCI6ICJ4PHN1cD4yPC9zdXA+In0sIHsidGV4dCI6ICJJZiB4PHN1cD4yPC9zdXA+IOKIkiB5PHN1cD4yPC9zdXA+ID0gMTYgYW5kIHggKyB5ID0gOCwgdGhlbiB4IOKIkiB5ID0iLCAib3B0aW9ucyI6IFsiMiIsICIxIiwgIjEyOCIsICI2NCJdLCAiY29ycmVjdCI6ICIyIn0sIHsidGV4dCI6ICJUaGUgbnVtYmVyIDMgYmVsb25ncyB0byB0aGUgc29sdXRpb24gc2V0IG9mIHRoZSBpbmVxdWFsaXR5IiwgIm9wdGlvbnMiOiBbInggPiAzIiwgInggPCAzIiwgIngg4omlIOKIkjMiLCAi4oiSeCDiiaUgMyJdLCAiY29ycmVjdCI6ICJ4IOKJpSDiiJIzIn0sIHsidGV4dCI6ICIoNCDiiJIgMyk8c3VwPjA8L3N1cD4gKDQg4oiSIDMpPHN1cD4yPC9zdXA+ID0iLCAib3B0aW9ucyI6IFsiPCIsICI+IiwgIj0iLCAi4omkIl0sICJjb3JyZWN0IjogIj0ifSwgeyJ0ZXh0IjogIlRoZSBudW1iZXIgbHlpbmcgYmV0d2VlbiAwLjAyIGFuZCAwLjAzIGlzIiwgIm9wdGlvbnMiOiBbIjAuMDAwMjUiLCAiMC4wMDI1IiwgIjAuMDI1IiwgIjAuMjUiXSwgImNvcnJlY3QiOiAiMC4wMjUifSwgeyJ0ZXh0IjogIlRoZSBzb2x1dGlvbiBzZXQgb2YgdGhlIGVxdWF0aW9uOiAoWCDiiJIgNSk8c3VwPjA8L3N1cD4gPSAxIGluIOKEnSBpcyAuLi4uIiwgIm9wdGlvbnMiOiBbIns1fSIsICJ7NSwgLTV9IiwgIuKEnSIsICLihJ0g4oiSIHs1fSJdLCAiY29ycmVjdCI6ICLihJ0g4oiSIHs1fSJ9LCB7InRleHQiOiAiSWYgM2FrID0gMTJhPHN1cD4yPC9zdXA+LCB0aGVuIGsgPSIsICJvcHRpb25zIjogWyI0YTxzdXA+Mjwvc3VwPiIsICIzYSIsICI0YSIsICIzYTxzdXA+Mjwvc3VwPiJdLCAiY29ycmVjdCI6ICI0YSJ9LCB7InRleHQiOiAi4oiaMzYgPSIsICJvcHRpb25zIjogWyI2IiwgIi02IiwgIsKxNiIsICIxOCJdLCAiY29ycmVjdCI6ICI2In0sIHsidGV4dCI6ICJ7MSwyfS4uLi57MSwyLDMsNH0iLCAib3B0aW9ucyI6IFsi4oiIIiwgIuKIiSIsICLiioYiLCAi4oqIIl0sICJjb3JyZWN0IjogIuKKhiJ9LCB7InRleHQiOiAiKOKImjcgKyDiiJo1KSjiiJo3IOKIkiDiiJo1KSA9IiwgIm9wdGlvbnMiOiBbIjIiLCAiMTIiLCAiMzUiLCAiLTIiXSwgImNvcnJlY3QiOiAiMiJ9LCB7InRleHQiOiAiVGhlIG11bHRpcGxpY2F0aXZlIGludmVyc2Ugb2YgdGhlIG51bWJlciA2LzMgaXMiLCAib3B0aW9ucyI6IFsiMS8yIiwgIjYvMyIsICIyLzMiLCAi4oiSMi8zIl0sICJjb3JyZWN0IjogIjEvMiJ9LCB7InRleHQiOiAiSWYgYSArIDNiID0gNyAsIGMgPSAzLCB0aGVuIHRoZSB2YWx1ZSBvZiBhICsgMyhiICsgYykgPSAuLi4uLi4uLi4uLi4uLi4uIiwgIm9wdGlvbnMiOiBbIjEwIiwgIjE2IiwgIjIxIiwgIjMwIl0sICJjb3JyZWN0IjogIjE2In0sIHsidGV4dCI6ICJb4oiSNSwgM10g4oiSIF3iiJI1LCAzWyA9IC4uLi4uLi4uLi4uLiIsICJvcHRpb25zIjogWyJ74oiSNSwzfSIsICJd4oiSNSwzXSIsICJb4oiSNSwzWyJdLCAiY29ycmVjdCI6ICJ74oiSNSwzfSJ9XQ==`;
+    const questions = JSON.parse(decodeBase64(encodedQuestions));
+
+      let currentQuestion = 0;
+      let correctCount = 0;
+      let incorrectCount = 0;
+      let hasTriedOnce = false;
+      function startQuiz() {
+        const name = document.getElementById("nameInput").value.trim();
+        if (name === "") {
+          alert("Please enter your name.");
+          return;
+        }
+
+        document.getElementById("start-box").style.display = "none";
+        document.getElementById("quiz-box").style.display = "block";
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question").innerText = `Question ${currentQuestion + 1}`;
+        document.getElementById("question-text").innerHTML = q.text;
+
+        const form = document.getElementById("quiz-form");
+        form.innerHTML = "";
+        q.options.forEach((opt) => {
+          const label = document.createElement("label");
+          label.innerHTML = `<input type="radio" name="answer" value="${opt}"> ${opt}`;
+          form.appendChild(label);
+        });
+
+        document.getElementById("feedback").innerText = "";
+      }
+function submitAnswer() {
+  const selected = document.querySelector('input[name="answer"]:checked');
+  if (!selected) {
+    alert("Please choose an answer.");
+    return;
+  }
+
+  const answer = selected.value;
+  const isCorrect = answer === questions[currentQuestion].correct;
+
+  if (isCorrect) {
+    if (!hasTriedOnce) {
+      correctCount++; // only count as correct if no previous wrong attempt
+    }
+    document.getElementById("feedback").innerText = "Correct!";
+    document.getElementById("feedback").style.color = "lightgreen";
+
+    // Go to next question after short delay
+    setTimeout(() => {
+      currentQuestion++;
+      hasTriedOnce = false;
+
+      if (currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }, 1000);
+
+  } else {
+    if (!hasTriedOnce) {
+      incorrectCount++; // first wrong counts as incorrect
+    }
+    hasTriedOnce = true;
+
+    document.getElementById("feedback").innerText = "Incorrect. Try again!";
+    document.getElementById("feedback").style.color = "red";
+  }
+}
+
+       
+
+      function showResult() {
+        const name = document.getElementById("nameInput").value.trim();
+        const total = questions.length;
+
+        // Save to Firebase
+        submitToFirebase(name, correctCount, total, incorrectCount);
+
+        document.getElementById("quiz-box").innerHTML = `
+          <h2>Quiz Complete!</h2>
+          <p>✅ Correct: ${correctCount}</p>
+          <p>❌ Incorrect: ${incorrectCount}</p>
+          <button onclick="location.reload()">Restart Quiz</button>
+        `;
+      }
+    </script>
+  </body>
+</html>

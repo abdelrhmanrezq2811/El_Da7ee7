@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Element Garden</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color:#75a1985d;
+            color:#29291a;
+            text-align: center;
+        }
+
+        h1 {
+            color: #065fd3;
+            font-size: 36px;
+            margin-top: 50px;
+        }
+
+        p {
+            font-size: 18px;
+            color: #180303;
+            padding: 20px;
+            background-color: #a2d2e2;
+            border-radius: 10px;
+            width: 70%;
+            margin: 20px auto;
+        }
+
+        select, input {
+            font-size: 16px;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        select {
+            background-color: #fdefda;
+            width: 30%;
+        }
+
+        input {
+            background-color: #fff8dc;
+            width: 40%;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #61d5f6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1e7e9e;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Element Garden<b></h1>
+
+    <p>Welcome To My New Website<br>Welcome to the Element Garden! This website allows you to select your favorite plants and pick the one you love!</p>
+
+    <h3>Choose your favorite plants:</h3>
+    <form>
+        <label for="plants">Plant Types:</label><br>
+        <select id="plants" name="plants" multiple>
+            <option value="Sunflower">Sunflower</option>
+            <option value="Cactus">Cactus</option>
+            <option value="Olive Tree">Olive Tree</option>
+        </select><br>
+
+        <label for="favoritePlant">What is your favorite plant?</label><br>
+        <input type="text" id="favoritePlant" name="favoritePlant" placeholder="Enter plant name here"><br>
+
+        <button type="submit">Submit</button>
+    </form>
+
+</body>
+</html>
